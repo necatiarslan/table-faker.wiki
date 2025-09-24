@@ -1,4 +1,4 @@
-# Table Faker
+# ![icon](https://raw.githubusercontent.com/necatiarslan/table-faker/main/media/tablefaker-icon-32.png) Table Faker
 ![screenshoot](https://raw.githubusercontent.com/necatiarslan/table-faker/main/media/terminal.png)
 **tablefaker** is a versatile Python package that enables effortless generation of realistic yet synthetic table data for various applications. Whether you need test data for software development, this tool simplifies the process with an intuitive schema definition in YAML format.
 
@@ -19,8 +19,19 @@
 ```bash
 pip install tablefaker
 ```
-
-## Example Yaml File
+## Sample Yaml File Minimal
+```yaml
+tables:
+  - table_name: person
+    columns:
+      - column_name: id
+        data: row_id
+      - column_name: first_name
+        data: fake.first_name()
+      - column_name: last_name
+        data: fake.last_name()
+```
+## Sample Yaml File Advanced
 ```yaml
 version: 1
 config:
@@ -44,6 +55,7 @@ tables:
         type: string
       - column_name: full_name
         data: first_name + " " + last_name           # use a column to generate a new column
+        is_primary_key: true
       - column_name: age
         data: fake.random_int(18, 90)
         type: int32
@@ -64,6 +76,12 @@ tables:
         data: datetime.today().strftime('%Y-%m-%d') # datetime package is available by default
       - column_name: easter_date
         data: dateutil.easter.easter(2025).strftime('%Y-%m-%d') # python package you need to import in python_import
+      - column_name: discount_eligibility           # custom python function
+        data: |
+          if age < 25 or age > 60:
+            return True
+          else:
+            return False
   - table_name: employee
     row_count: 10
     export_file_row_count: 60                      # you can set export file row count
@@ -264,6 +282,32 @@ tables:
       - column_name: level
         data: get_level() # custom function
 ```
+## Generate Yaml File From Avro Schema or Csv
+If you have an [avro schema](https://avro.apache.org/docs/++version++/specification/), you can generate a yaml file using avro_to_yaml function.
+
+```python
+from tablefaker import tablefaker
+tablefaker.avro_to_yaml("tests/test_person.avsc", "tests/exports/person.yaml")
+```
+
+And also you can use csv to define your columns and generate the yaml file.
+
+```python
+from tablefaker import tablefaker
+tablefaker.csv_to_yaml("tests/test_person.csv", "tests/exports/person.yaml")
+```
+
+Sample Csv file
+```
+column_name,description,data,type,null_percentage
+id,Unique identifier for the person,row_id,,
+first_name,First name of the person,fake.first_name(),string,
+last_name,Last name of the person,fake.last_name(),string,
+age,Age of the person,fake.random_int(),int32,0.1
+email,Email address of the person,fake.email(),string,0.1
+is_active,Indicates if the person is active,fake.pybool(),boolean,0.2
+signup_date,Date when the person signed up,fake.date(),,0.3
+```
 
 ## Support & Donation
 If you find Table Faker useful and would like to support its development, consider making a [donation](https://github.com/sponsors/necatiarslan).
@@ -275,9 +319,12 @@ If you find Table Faker useful and would like to support its development, consid
 
 ## Roadmap
 ### TODO
+- Provide foreign keys (dictionary, array etc) as an external source
 - Variables
 - Generate template yaml file from sample data
 - use an ai service to generate data generation logic
+- make openpyxl package optional to export to excel
+- look for need of psutils package
 
 ### Future Enhancements
 - PyArrow table support
@@ -287,5 +334,4 @@ If you find Table Faker useful and would like to support its development, consid
 ---
 **Follow for Updates**: [LinkedIn](https://www.linkedin.com/in/necati-arslan/)  
 **Author**: Necati Arslan | [Email](mailto:necatia@gmail.com)
-
 
